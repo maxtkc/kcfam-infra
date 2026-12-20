@@ -96,9 +96,12 @@ password login. The status page is public.
   password method), Immich `passwordLogin` in `home/immich/immich-config.enc.yaml`,
   Grafana `grafana cli admin reset-admin-password`.
 - Immich: system settings come from `immich-config.enc.yaml`
-  (`IMMICH_CONFIG_FILE`), read-only in the UI; bump `config-revision` in
-  `server.yaml` after editing. Users link by email. Since v3.3.0 Immich syncs
-  quota, role and a non-default storage label claim on every login; Keycloak
+  (`IMMICH_CONFIG_FILE`); since v4 only the keys it sets are read-only in the
+  UI, the rest are stored in the DB (`system_metadata`), and the file wins over
+  the DB. Bump `config-revision` in `server.yaml` after editing. Postgres is
+  still 14 (`ghcr.io/immich-app/postgres:14-...`); v4 recommends 19 through the
+  `19-vectorchord*-upgrade` image, and v5 deprecates anything below 18.
+  Users link by email. Since v3.3.0 Immich syncs quota, role and a non-default storage label claim on every login; Keycloak
   sends none of `immich_quota`, `immich_role` or a custom label claim, and the
   default `preferred_username` label applies only at registration, so login
   changes nothing. Adding one of those claims in Keycloak would.
@@ -131,7 +134,7 @@ password login. The status page is public.
 ## Storage
 
 - Bulk data is static hostPath on `/srv`: `/srv/photos` (Immich external
-  libraries), `/srv/immich/upload`, `/srv/immich/model-cache`,
+  libraries), `/srv/immich/upload`, `/srv/immich/model-cache`, `/srv/immich/cache`,
   `/srv/files/{maxtkc,stkchristy,shared}` (uid 1000).
 - Small state is Longhorn PVCs (Postgres, GrampsWeb, Grafana, tgtg tokens,
   Syncthing/File Browser config, SilverBullet, Keycloak's CNPG `keycloak-pg`).
@@ -145,7 +148,7 @@ password login. The status page is public.
 ## Backups
 
 - `restic-backup` (`home/backup`, daily 03:30) writes `/mnt/backups/restic` as
-  host `home-k8s`: `/srv/photos`, `/srv/immich` (minus model cache and
+  host `home-k8s`: `/srv/photos`, `/srv/immich` (minus both caches and
   Immich's own gzipped DB dumps in `upload/backups`),
   `/srv/files` and `pg_dump`s of the Immich and Keycloak DBs to
   `/srv/backup-dumps` first. GrampsWeb's SQLite files are copied there too

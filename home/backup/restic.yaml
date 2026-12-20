@@ -114,6 +114,7 @@ spec:
                   rc=0
                   restic backup --host home-k8s --tag home --retry-lock 2h \
                     --exclude /srv/immich/model-cache \
+                    --exclude /srv/immich/cache \
                     --exclude /srv/immich/upload/backups \
                     --exclude /pvc/syncthing/config/index-v2 \
                     /srv/photos /srv/immich /srv/files /dumps /pvc || rc=$?

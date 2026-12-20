@@ -3,8 +3,9 @@
 ## (deleting an asset removes its file; otherwise the next scan re-imports it);
 ## Immich's own uploads, thumbnails and encoded video live in /srv/immich/upload.
 ## System settings, OAuth included, come from immich.yaml in the immich-config
-## Secret (sops edit home/immich/immich-config.enc.yaml), so the admin UI shows
-## them read-only. Bump config-revision after editing it. Login is Keycloak only;
+## Secret (sops edit home/immich/immich-config.enc.yaml); the admin UI shows the
+## settings it sets read-only and can change the rest. Bump config-revision
+## after editing it. /cache holds re-downloadable data, kept out of backups. Login is Keycloak only;
 ## break-glass is setting passwordLogin.enabled there.
 apiVersion: apps/v1
 kind: Deployment
@@ -27,7 +28,7 @@ spec:
     spec:
       containers:
         - name: server
-          image: ghcr.io/immich-app/immich-server:v3.4.3
+          image: ghcr.io/immich-app/immich-server:v4.0.0
           env:
             - name: DB_HOSTNAME
               value: immich-postgres
@@ -71,6 +72,7 @@ spec:
             - { name: upload, mountPath: /usr/src/app/upload }
             - { name: photos, mountPath: /mnt/photos }
             - { name: config, mountPath: /config, readOnly: true }
+            - { name: cache, mountPath: /cache }
       volumes:
         - name: config
           secret:
@@ -79,6 +81,8 @@ spec:
           hostPath: { path: /srv/immich/upload, type: Directory }
         - name: photos
           hostPath: { path: /srv/photos, type: Directory }
+        - name: cache
+          hostPath: { path: /srv/immich/cache, type: DirectoryOrCreate }
 ---
 apiVersion: v1
 kind: Service
