@@ -47,9 +47,12 @@ sources:
   - crd
 
 extraArgs:
-  - --traefik-disable-legacy
   - --webhook-provider-url=http://localhost:8080
-  - --txt-new-format-only
+  # Since v0.22 the default prefix is external-dns.kubernetes.io/ with no
+  # fallback; without this, sync would delete every record our IngressRoutes
+  # annotate. Legacy traefik.containo.us listeners (v0.19) and old-format TXT
+  # records (v0.18) are off by default, so those flags are gone.
+  - --annotation-prefix=external-dns.alpha.kubernetes.io/
 
 policy: sync
 registry: txt

@@ -46,7 +46,9 @@ use the wildcard cert from `home/base`.
 - DNS: `home-external-dns` (values in `home/external-dns`) manages `kcfam.us`
   records only. An IngressRoute gets a CNAME to the apex by carrying
   `external-dns.alpha.kubernetes.io/target: kcfam.us`. Records it did not
-  create are left alone; never declare the apex.
+  create are left alone; never declare the apex. Since external-dns 0.22 the
+  default prefix is `external-dns.kubernetes.io/`; `--annotation-prefix` keeps
+  the alpha one, and dropping it would make `sync` delete those records.
 - Gatus keeps keep-alive connections across a backend change and reports the
   old backend until restarted.
 - k8s `command` replaces the image entrypoint (GrampsWeb's sets the secret key,
