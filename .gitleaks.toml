@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "JDBC URLs carry host, port and database, no credentials"
+regexes = ['''jdbc:postgresql://[a-z0-9.-]+:\d+/[a-z0-9_]+''']

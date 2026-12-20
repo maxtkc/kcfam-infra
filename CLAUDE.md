@@ -60,6 +60,11 @@ use the wildcard cert from `home/base`.
   Monday mornings; `.github/workflows/check.yml` renders every `home/<dir>`
   and checks it with kubeconform. Immich's Postgres, Postgres majors,
   keycloak-config-cli and tgtg are left to hand bumps.
+- Tools are pinned in `mise.toml`. `pre-commit install` adds the hooks:
+  Conventional Commit messages (commitizen, also checked in CI on PRs),
+  gitleaks on staged changes, `reuse lint-file`, and `scripts/check.sh`
+  (renders every `home/<dir>` when `age.key` is present). Licensing is
+  `REUSE.toml` (AGPL-3.0-or-later), linted in CI.
 - `home/intel-gpu` runs Intel's GPU device plugin, so the UHD 620 is the node
   resource `gpu.intel.com/i915` (one pod at a time); Immich requests it for
   VAAPI transcoding instead of running privileged.

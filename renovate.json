@@ -6,6 +6,9 @@
   "ignorePaths": [
     "**/*.enc.yaml"
   ],
+  "pre-commit": {
+    "enabled": true
+  },
   "kubernetes": {
     "managerFilePatterns": [
       "/^home/.+\\.ya?ml$/"
