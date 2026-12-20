@@ -2,3 +2,7 @@
 
 # SOPS age private key
 age.key
+
+# Local env files from the Docker era hold secrets
+.env
+*.env

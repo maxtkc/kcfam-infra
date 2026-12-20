@@ -1,0 +1,96 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>gtfs-zone/.github//renovate-config/default"
+  ],
+  "ignorePaths": [
+    "**/*.enc.yaml"
+  ],
+  "pre-commit": {
+    "enabled": true
+  },
+  "kubernetes": {
+    "managerFilePatterns": [
+      "/^home/.+\\.ya?ml$/"
+    ]
+  },
+  "argocd": {
+    "managerFilePatterns": [
+      "/^apps/.+\\.ya?ml$/"
+    ]
+  },
+  "helm-values": {
+    "managerFilePatterns": [
+      "/^home/.+values\\.ya?ml$/"
+    ]
+  },
+  "customManagers": [
+    {
+      "description": "CNPG Cluster imageName",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^home/.+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "imageName:\\s*(?<depName>[^:\\s]+):(?<currentValue>[^\\s@]+)"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Images: wait 3 days after a release, so a pulled or quickly patched release never lands",
+      "matchDatasources": [
+        "docker",
+        "helm"
+      ],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Immich server and machine learning must run the same version",
+      "matchPackageNames": [
+        "ghcr.io/immich-app/immich-server",
+        "ghcr.io/immich-app/immich-machine-learning"
+      ],
+      "groupName": "Immich"
+    },
+    {
+      "description": "Immich's Postgres image is pinned to what the Immich release notes ask for; a Postgres major needs a dump and restore",
+      "matchPackageNames": [
+        "ghcr.io/immich-app/postgres"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Keycloak's Postgres (CNPG) and the pg_dump in restic-backup move together; pg_dump must not be older than the server",
+      "matchPackageNames": [
+        "ghcr.io/cloudnative-pg/postgresql"
+      ],
+      "groupName": "CNPG Postgres"
+    },
+    {
+      "description": "Postgres majors need a CNPG major upgrade, not a tag bump",
+      "matchPackageNames": [
+        "ghcr.io/cloudnative-pg/postgresql"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Built per Keycloak version (tag <cli>-<keycloak>); bumped by hand with Keycloak",
+      "matchPackageNames": [
+        "adorsys/keycloak-config-cli"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Built from the fork's main branch as main-<sha>; bumped by hand",
+      "matchPackageNames": [
+        "ghcr.io/maxtkc/tgtg"
+      ],
+      "enabled": false
+    }
+  ]
+}

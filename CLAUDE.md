@@ -46,14 +46,25 @@ use the wildcard cert from `home/base`.
 - DNS: `home-external-dns` (values in `home/external-dns`) manages `kcfam.us`
   records only. An IngressRoute gets a CNAME to the apex by carrying
   `external-dns.alpha.kubernetes.io/target: kcfam.us`. Records it did not
-  create are left alone; never declare the apex.
+  create are left alone; never declare the apex. Since external-dns 0.22 the
+  default prefix is `external-dns.kubernetes.io/`; `--annotation-prefix` keeps
+  the alpha one, and dropping it would make `sync` delete those records.
 - Gatus keeps keep-alive connections across a backend change and reports the
   old backend until restarted.
 - k8s `command` replaces the image entrypoint (GrampsWeb's sets the secret key,
   so celery uses `args`).
 - k3s's containerd store is `/srv/k3s/containerd`, bind-mounted over
   `/var/lib/rancher/k3s/agent/containerd` (fstab). `/var` is too small for it.
-- Pin image versions; floating tags are never re-pulled.
+- Pin image versions; floating tags are never re-pulled. Renovate
+  (`renovate.json`, extending the gtfs-zone preset) opens the bump PRs on
+  Monday mornings; `.github/workflows/check.yml` renders every `home/<dir>`
+  and checks it with kubeconform. Immich's Postgres, Postgres majors,
+  keycloak-config-cli and tgtg are left to hand bumps.
+- Tools are pinned in `mise.toml`. `pre-commit install` adds the hooks:
+  Conventional Commit messages (commitizen, also checked in CI on PRs),
+  gitleaks on staged changes, `reuse lint-file`, and `scripts/check.sh`
+  (renders every `home/<dir>` when `age.key` is present). Licensing is
+  `REUSE.toml` (AGPL-3.0-or-later), linted in CI.
 - `home/intel-gpu` runs Intel's GPU device plugin, so the UHD 620 is the node
   resource `gpu.intel.com/i915` (one pod at a time); Immich requests it for
   VAAPI transcoding instead of running privileged.
@@ -83,7 +94,7 @@ password login. The status page is public.
   are not in it: they and their IdP links are database state, created in the
   console or API. It defines no `clientScopes` (that would skip the built-in
   email/profile scopes). The config-cli image is built per Keycloak version;
-  bump its tag with Keycloak (6.5.1-26.5.5 runs fine against 26.8.1).
+  bump its tag with Keycloak; Renovate leaves it alone.
 - Keycloak runs with `JAVA_OPTS_APPEND=-XX:-UseBASE64Intrinsics` (here and in
   gtfs-zone-infra), the CVE-2026-114938 mitigation. The i5-8350U has no
   AVX-512, so it is defense in depth; keep it until the image ships a fixed JDK.
@@ -92,9 +103,12 @@ password login. The status page is public.
   password method), Immich `passwordLogin` in `home/immich/immich-config.enc.yaml`,
   Grafana `grafana cli admin reset-admin-password`.
 - Immich: system settings come from `immich-config.enc.yaml`
-  (`IMMICH_CONFIG_FILE`), read-only in the UI; bump `config-revision` in
-  `server.yaml` after editing. Users link by email. Since v3.3.0 Immich syncs
-  quota, role and a non-default storage label claim on every login; Keycloak
+  (`IMMICH_CONFIG_FILE`); since v4 only the keys it sets are read-only in the
+  UI, the rest are stored in the DB (`system_metadata`), and the file wins over
+  the DB. Bump `config-revision` in `server.yaml` after editing. Postgres is
+  still 14 (`ghcr.io/immich-app/postgres:14-...`); v4 recommends 19 through the
+  `19-vectorchord*-upgrade` image, and v5 deprecates anything below 18.
+  Users link by email. Since v3.3.0 Immich syncs quota, role and a non-default storage label claim on every login; Keycloak
   sends none of `immich_quota`, `immich_role` or a custom label claim, and the
   default `preferred_username` label applies only at registration, so login
   changes nothing. Adding one of those claims in Keycloak would.
@@ -112,10 +126,12 @@ password login. The status page is public.
   (SSO admin `maxtkc`). The `docs` space allows anonymous writes and
   oauth2-proxy (`family`) guards the host, so access follows the Keycloak group
   and family edits carry no author. Comments are `<!-- **Name:** ... -->`
-  blocks in the file. Any `SB_*` space env var (`SB_NAME`, `SB_SPACE_IGNORE`,
-  ...) or a non-empty `/data` without `spaces.json` boots single-space mode
-  with no accounts, hence the PVC `subPath`. Revisions are a git repo SilverBullet
-  keeps in `/srv/files/shared/docs/.git`.
+  blocks in the file. `SB_*` space env vars (`SB_NAME`, `SB_SPACE_IGNORE`, ...)
+  are ignored; space settings go in `spaces.json`. A non-empty `/data` without
+  `spaces.json` boots the single-space migration page, hence the PVC `subPath`.
+  Since 3.0, `space-lua` and `space-style` blocks run only from pages under
+  `Library/` (the vim keymap is `Library/Config`). Revisions are a git repo
+  SilverBullet keeps in `/srv/files/shared/docs/.git`.
 - oauth2-proxy refreshes its session against Keycloak hourly (cookie 30 days).
   The realm's SSO session (`kcfam-realm.json`: 14 days idle, 30 days max) must
   outlast the refresh period, or a refresh fails and the session ends. Behind
@@ -127,7 +143,7 @@ password login. The status page is public.
 ## Storage
 
 - Bulk data is static hostPath on `/srv`: `/srv/photos` (Immich external
-  libraries), `/srv/immich/upload`, `/srv/immich/model-cache`,
+  libraries), `/srv/immich/upload`, `/srv/immich/model-cache`, `/srv/immich/cache`,
   `/srv/files/{maxtkc,stkchristy,shared}` (uid 1000).
 - Small state is Longhorn PVCs (Postgres, GrampsWeb, Grafana, tgtg tokens,
   Syncthing/File Browser config, SilverBullet, Keycloak's CNPG `keycloak-pg`).
@@ -141,7 +157,7 @@ password login. The status page is public.
 ## Backups
 
 - `restic-backup` (`home/backup`, daily 03:30) writes `/mnt/backups/restic` as
-  host `home-k8s`: `/srv/photos`, `/srv/immich` (minus model cache and
+  host `home-k8s`: `/srv/photos`, `/srv/immich` (minus both caches and
   Immich's own gzipped DB dumps in `upload/backups`),
   `/srv/files` and `pg_dump`s of the Immich and Keycloak DBs to
   `/srv/backup-dumps` first. GrampsWeb's SQLite files are copied there too
