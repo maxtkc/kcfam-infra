@@ -53,7 +53,11 @@ use the wildcard cert from `home/base`.
   so celery uses `args`).
 - k3s's containerd store is `/srv/k3s/containerd`, bind-mounted over
   `/var/lib/rancher/k3s/agent/containerd` (fstab). `/var` is too small for it.
-- Pin image versions; floating tags are never re-pulled.
+- Pin image versions; floating tags are never re-pulled. Renovate
+  (`renovate.json`, extending the gtfs-zone preset) opens the bump PRs on
+  Monday mornings; `.github/workflows/check.yml` renders every `home/<dir>`
+  and checks it with kubeconform. Immich's Postgres, Postgres majors,
+  keycloak-config-cli and tgtg are left to hand bumps.
 - `home/intel-gpu` runs Intel's GPU device plugin, so the UHD 620 is the node
   resource `gpu.intel.com/i915` (one pod at a time); Immich requests it for
   VAAPI transcoding instead of running privileged.
@@ -83,7 +87,7 @@ password login. The status page is public.
   are not in it: they and their IdP links are database state, created in the
   console or API. It defines no `clientScopes` (that would skip the built-in
   email/profile scopes). The config-cli image is built per Keycloak version;
-  bump its tag with Keycloak (6.5.1-26.5.5 runs fine against 26.8.1).
+  bump its tag with Keycloak; Renovate leaves it alone.
 - Keycloak runs with `JAVA_OPTS_APPEND=-XX:-UseBASE64Intrinsics` (here and in
   gtfs-zone-infra), the CVE-2026-114938 mitigation. The i5-8350U has no
   AVX-512, so it is defense in depth; keep it until the image ships a fixed JDK.

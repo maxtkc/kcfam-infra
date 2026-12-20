@@ -100,7 +100,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: filebrowser
-          image: gtstef/filebrowser:2.0.1-stable
+          image: gtstef/filebrowser:2.1.0-stable
           env:
             - name: FILEBROWSER_CONFIG
               value: /home/filebrowser/config/config.yaml
