@@ -119,10 +119,12 @@ password login. The status page is public.
   (SSO admin `maxtkc`). The `docs` space allows anonymous writes and
   oauth2-proxy (`family`) guards the host, so access follows the Keycloak group
   and family edits carry no author. Comments are `<!-- **Name:** ... -->`
-  blocks in the file. Any `SB_*` space env var (`SB_NAME`, `SB_SPACE_IGNORE`,
-  ...) or a non-empty `/data` without `spaces.json` boots single-space mode
-  with no accounts, hence the PVC `subPath`. Revisions are a git repo SilverBullet
-  keeps in `/srv/files/shared/docs/.git`.
+  blocks in the file. `SB_*` space env vars (`SB_NAME`, `SB_SPACE_IGNORE`, ...)
+  are ignored; space settings go in `spaces.json`. A non-empty `/data` without
+  `spaces.json` boots the single-space migration page, hence the PVC `subPath`.
+  Since 3.0, `space-lua` and `space-style` blocks run only from pages under
+  `Library/` (the vim keymap is `Library/Config`). Revisions are a git repo
+  SilverBullet keeps in `/srv/files/shared/docs/.git`.
 - oauth2-proxy refreshes its session against Keycloak hourly (cookie 30 days).
   The realm's SSO session (`kcfam-realm.json`: 14 days idle, 30 days max) must
   outlast the refresh period, or a refresh fails and the session ends. Behind
