@@ -1,8 +1,7 @@
 ## Immich's Postgres image (VectorChord + pgvector), so not CNPG.
 ## With the volume at /var/lib/postgresql/data, the image keeps the cluster in
 ## its <major> subfolder (19), clear of the Longhorn volume root's lost+found.
-## The -upgrade tag pg_upgrades the 14 cluster in PGDATAOLD on start and keeps it
-## as pgdata.bak; switch to the plain tag and drop PGDATAOLD once it has run.
+## For a major upgrade, use the -upgrade tag with PGDATAOLD set to the old cluster.
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -21,7 +20,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-pgvector0.8.7-upgrade
+          image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-pgvector0.8.7
           args:
             - postgres
             - -c
@@ -38,8 +37,6 @@ spec:
                 secretKeyRef:
                   name: immich-db
                   key: DB_PASSWORD
-            - name: PGDATAOLD
-              value: /var/lib/postgresql/data/pgdata
             - name: DB_STORAGE_TYPE
               value: SSD
           ports:

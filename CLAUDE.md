@@ -150,6 +150,10 @@ password login. The status page is public.
 - Small state is Longhorn PVCs (Postgres, GrampsWeb, Grafana, tgtg tokens,
   Syncthing/File Browser config, SilverBullet, Gatus history (SQLite, not
   backed up), Keycloak's CNPG `keycloak-pg`).
+- Longhorn's disk is `/srv/longhorn` on the same filesystem as the bulk data.
+  Below 25% free on `/srv` (`storage-minimal-available-percentage`) it
+  places no new replicas, so a new PVC stays detached with "disks are
+  unavailable" while existing volumes keep working.
 - Immich mounts `/srv/photos` read-write, so a delete in Immich removes the file.
 - External-library assets were rehashed to content SHA-1 on 2026-10-08 (Immich
   scans store `sha1-path`), so phone backup skips photos already there. A scan
