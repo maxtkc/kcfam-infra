@@ -146,7 +146,8 @@ password login. The status page is public.
   libraries), `/srv/immich/upload`, `/srv/immich/model-cache`, `/srv/immich/cache`,
   `/srv/files/{maxtkc,stkchristy,shared}` (uid 1000).
 - Small state is Longhorn PVCs (Postgres, GrampsWeb, Grafana, tgtg tokens,
-  Syncthing/File Browser config, SilverBullet, Keycloak's CNPG `keycloak-pg`).
+  Syncthing/File Browser config, SilverBullet, Gatus history (SQLite, not
+  backed up), Keycloak's CNPG `keycloak-pg`).
 - Immich mounts `/srv/photos` read-write, so a delete in Immich removes the file.
 - External-library assets were rehashed to content SHA-1 on 2026-10-08 (Immich
   scans store `sha1-path`), so phone backup skips photos already there. A scan
