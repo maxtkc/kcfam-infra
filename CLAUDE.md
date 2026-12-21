@@ -106,8 +106,10 @@ password login. The status page is public.
   (`IMMICH_CONFIG_FILE`); since v4 only the keys it sets are read-only in the
   UI, the rest are stored in the DB (`system_metadata`), and the file wins over
   the DB. Bump `config-revision` in `server.yaml` after editing. Postgres is
-  still 14 (`ghcr.io/immich-app/postgres:14-...`); v4 recommends 19 through the
-  `19-vectorchord*-upgrade` image, and v5 deprecates anything below 18.
+  19 (`ghcr.io/immich-app/postgres:19-...`), cluster in `data/19` on its PVC.
+  The 14 cluster was upgraded by the `-upgrade` image and kept as
+  `data/pgdata.bak`. The backup's `pg_dump` uses the same image, so bump both
+  together.
   Users link by email. Since v3.3.0 Immich syncs quota, role and a non-default storage label claim on every login; Keycloak
   sends none of `immich_quota`, `immich_role` or a custom label claim, and the
   default `preferred_username` label applies only at registration, so login
