@@ -1,5 +1,17 @@
-## Gatus status page for kcfam.us, separate from the gtfs one. In-memory storage,
-## so history resets on restart.
+## Gatus status page for kcfam.us, separate from the gtfs one. History is SQLite
+## on the gatus-data PVC, so it survives config edits (each one rolls the Deployment).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gatus-data
+  namespace: home
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -7,6 +19,9 @@ metadata:
   namespace: home
 spec:
   replicas: 1
+  # One SQLite writer: the old pod stops before the new one mounts the volume.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: gatus
@@ -19,6 +34,7 @@ spec:
         runAsNonRoot: true
         runAsUser: 65534
         runAsGroup: 65534
+        fsGroup: 65534
       containers:
         - name: gatus
           image: twinproduction/gatus:v5.38.0
@@ -35,6 +51,8 @@ spec:
             - name: config
               mountPath: /config
               readOnly: true
+            - name: data
+              mountPath: /data
           readinessProbe:
             httpGet:
               path: /health
@@ -62,6 +80,9 @@ spec:
         - name: config
           configMap:
             name: gatus-config
+        - name: data
+          persistentVolumeClaim:
+            claimName: gatus-data
 ---
 apiVersion: v1
 kind: Service

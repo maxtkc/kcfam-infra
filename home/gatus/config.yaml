@@ -5,7 +5,8 @@
 # certificate are all exercised. Docker container monitors became HTTP or TCP
 # checks on the service, or were dropped.
 storage:
-  type: memory
+  type: sqlite
+  path: /data/data.db
 
 # An endpoint alerts only if it also carries `alerts: - type: telegram`;
 # default-alert is the template for that block.
