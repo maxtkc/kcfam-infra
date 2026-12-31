@@ -108,7 +108,7 @@ spec:
     spec:
       containers:
         - name: gluetun
-          image: qmcgaw/gluetun:v3.41.3
+          image: qmcgaw/gluetun:v3.41.4
           # The pod netns and /etc/resolv.conf outlive container restarts; reset what
           # gluetun left in them. A resolv.conf pointing at gluetun's own 127.0.0.1
           # makes it forward DNS to itself until OOM.

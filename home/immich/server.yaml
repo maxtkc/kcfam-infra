@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: server
-          image: ghcr.io/immich-app/immich-server:v4.0.0
+          image: ghcr.io/immich-app/immich-server:v4.0.1
           env:
             - name: DB_HOSTNAME
               value: immich-postgres
