@@ -104,11 +104,14 @@ spec:
 
     - name: pods
       rules:
-        # Job pods are left to BackupJobFailed.
+        # Job pods are left to BackupJobFailed. A Failed pod never becomes ready
+        # and its controller has already replaced it: after a reboot, Immich's
+        # can be rejected because the GPU plugin is not registered yet.
         - alert: HomePodNotReady
           expr: |
             sum by (pod) (kube_pod_status_ready{namespace="home", condition="false"}) > 0
             unless on (pod) kube_pod_owner{namespace="home", owner_kind="Job"}
+            unless on (pod) (kube_pod_status_phase{namespace="home", phase="Failed"} == 1)
           for: 15m
           labels:
             severity: warning
